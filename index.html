@@ -3,10 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Karkaava pallo – avaruus</title>
+<title>Karkaava pallo – pyyhkäisy</title>
 <style>
 * { box-sizing: border-box; }
 html, body {
+    touch-action: none;                  /* pyyhkäisy ei vieritä sivua */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     margin: 0;
     width: 100%;
     height: 100%;
@@ -112,40 +116,93 @@ body {
     text-shadow: 0 0 10px #34d399;
     pointer-events: none;
 }
-/* Pelin alun ohjetekstit: ensin ensimmäinen, sen jälkeen toinen */
-.hint {
+/* Aloitussivu: ohjeet kootusti ennen pelin alkua */
+#help {
     position: fixed;
-    left: 50%;
-    bottom: 28px;
-    transform: translateX(-50%);
-    z-index: 2;
-    max-width: 92vw;
-    padding: 10px 18px;
-    color: var(--c, #f1f5f9);
-    background: rgba(15, 23, 42, 0.65);
-    border: 1px solid var(--c, rgba(96, 165, 250, 0.45));
-    border-radius: 20px;
-    font: 600 17px/1.3 system-ui, sans-serif;
-    text-align: center;
-    text-shadow: 0 0 8px var(--c, #168bff);
-    pointer-events: none;
-    opacity: 0;
-    animation: hintShow 3.6s ease forwards;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    width: 40px;
+    height: 36px;
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(96, 165, 250, 0.5);
+    border-radius: 999px;
+    font: 700 16px/1 system-ui, sans-serif;
+    cursor: pointer;
 }
-#hint1 { animation-delay: 0.6s; }
-#hint2 { animation-delay: 4.6s; }
-/* Voittosäännöt: yksi kerrallaan, pallon omalla värillä */
-#hint7 { animation-delay: 8.6s; }
-#hint3 { --c: #facc15; animation-delay: 12.6s; }
-#hint4 { --c: #34d399; animation-delay: 16.6s; }
-#hint5 { --c: #fb923c; animation-delay: 20.6s; animation-duration: 5.2s; }
-#hint6 { --c: #ef4444; animation-delay: 26.2s; animation-duration: 5.2s; }
-#hint8 { --c: #e879f9; animation-delay: 31.8s; animation-duration: 5.2s; }
-@keyframes hintShow {
-    0%   { opacity: 0; transform: translateX(-50%) translateY(8px); }
-    12%  { opacity: 1; transform: translateX(-50%) translateY(0); }
-    85%  { opacity: 1; transform: translateX(-50%) translateY(0); }
-    100% { opacity: 0; transform: translateX(-50%) translateY(-4px); }
+#menu {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding: 28px 18px 40px;
+    background: rgba(5, 8, 23, 0.94);
+    color: #e2e8f0;
+    font: 400 16px/1.45 system-ui, sans-serif;
+}
+#menu .sheet { width: 100%; max-width: 560px; }
+#menu h1 { margin: 0 0 4px; font-size: 30px; text-align: center; color: #f8fafc; text-shadow: 0 0 14px #168bff; }
+#menu .lead { margin: 0 0 18px; text-align: center; color: #94a3b8; }
+#menu h2 { margin: 22px 0 8px; font-size: 18px; color: #93c5fd; border-bottom: 1px solid rgba(147, 197, 253, 0.25); padding-bottom: 4px; }
+#menu ul { margin: 0; padding-left: 20px; }
+#menu li { margin: 5px 0; }
+#menu .ball { display: flex; gap: 12px; margin: 10px 0; }
+#menu .dot { flex: 0 0 18px; height: 18px; margin-top: 3px; border-radius: 50%; box-shadow: 0 0 10px currentColor; background: currentColor; }
+#menu .ball p { margin: 0; }
+#menu .win { display: block; margin-top: 2px; font-weight: 600; }
+#menu .tplus  { background: #f0fdf4; color: #84cc16; box-shadow: 0 0 0 2px #84cc16, 0 0 10px #84cc16; }
+#menu .tminus { background: #0b1220; color: #f43f5e; box-shadow: 0 0 0 2px #f43f5e, 0 0 10px #f43f5e; }
+#menu .tchaos { background: #2e1065; color: #e879f9; box-shadow: 0 0 0 2px #e879f9, 0 0 10px #e879f9; }
+#menu .rainbow { background: conic-gradient(red, orange, yellow, lime, cyan, blue, magenta, red); color: #fff; }
+#menu .wheel { background: conic-gradient(#facc15 0 25%, #34d399 0 50%, #fb923c 0 75%, #ef4444 0 100%); color: #f8fafc; box-shadow: 0 0 0 2px rgba(248, 250, 252, 0.7), 0 0 10px rgba(248, 250, 252, 0.35); }   /* onnenpyörän neljä lohkoa */
+#levels { display: flex; flex-direction: column; gap: 8px; }
+#levels button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 14px;
+    text-align: left;
+    color: #e2e8f0;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    border-radius: 12px;
+    font: 600 16px/1.25 system-ui, sans-serif;
+    cursor: pointer;
+}
+#levels button .n { flex: 0 0 auto; min-width: 64px; color: #93c5fd; font-weight: 800; }
+#levels button.cur { border-color: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.45); }
+#levels button.done .n::after { content: " ✓"; color: #4ade80; }
+#levels button:disabled { opacity: 0.45; cursor: default; }
+#levels button:disabled .n::after { content: " 🔒"; }
+.rbtn {
+    padding: 13px 30px;
+    color: #052e1b;
+    background: #34d399;
+    border: 0;
+    border-radius: 999px;
+    font: 800 19px/1 system-ui, sans-serif;
+    box-shadow: 0 0 20px rgba(52, 211, 153, 0.5);
+    cursor: pointer;
+}
+.rbtn.sec { color: #e2e8f0; background: rgba(30, 41, 59, 0.9); box-shadow: none; border: 1px solid rgba(148, 163, 184, 0.6); font-size: 16px; padding: 10px 24px; }
+#startBtn {
+    display: block;
+    margin: 26px auto 0;
+    padding: 14px 34px;
+    color: #052e1b;
+    background: #34d399;
+    border: 0;
+    border-radius: 999px;
+    font: 800 20px/1 system-ui, sans-serif;
+    box-shadow: 0 0 22px rgba(52, 211, 153, 0.55);
+    cursor: pointer;
 }
 #sound {
     position: fixed;
@@ -178,7 +235,69 @@ body {
 #result.yellow #resultText { color: #facc15; text-shadow: 0 0 24px #facc15; }
 #result.orange #resultText { color: #fb923c; text-shadow: 0 0 24px #fb923c; }
 #result.red #resultText { color: #ef4444; text-shadow: 0 0 24px #ef4444; }
+#resultSub { font-size: clamp(18px, 4.5vw, 28px); font-weight: 700; color: #e2e8f0; }
 #resultHint { color: #cbd5e1; font-size: 16px; }
+/* Onnenpyörä: arvonnan teksti ja pelaajan pallon merkki */
+#wheelMsg {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    display: none;
+    max-width: 86vw;
+    white-space: pre-line;
+    text-align: center;
+    font: 800 clamp(24px, 6.5vw, 48px)/1.2 system-ui, sans-serif;
+    color: #f8fafc;
+    text-shadow: 0 0 18px currentColor;
+    pointer-events: none;
+}
+#mine {
+    position: fixed;
+    top: 42px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: none;
+    max-width: 94vw;
+    text-align: center;
+    font: 700 15px/1.25 system-ui, sans-serif;
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 10px currentColor;
+    pointer-events: none;
+}
+#effectHud {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: none;
+    font: 700 14px/1 system-ui, sans-serif;
+    letter-spacing: 0.03em;
+    text-shadow: 0 0 10px currentColor;
+    white-space: nowrap;
+    pointer-events: none;
+}
+#fx {
+    position: fixed;
+    top: 112px;
+    left: 50%;
+    z-index: 4;
+    display: none;
+    font: 800 28px/1 system-ui, sans-serif;
+    text-shadow: 0 0 14px currentColor;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+}
+@keyframes fxFloat {
+    0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.9); }
+    15%  { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+    80%  { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -16px) scale(1); }
+}
 canvas {
     position: relative;
     z-index: 1;
@@ -194,31 +313,45 @@ canvas {
 <div id="starsB" class="stars"></div>
 <div id="timer">Aika: 120 s</div>
 <button id="sound" type="button">🔇 Ääni pois – napauta</button>
-<div id="result"><div id="resultText"></div><div id="resultHint">Napauta pelataksesi uudelleen</div></div>
-<div id="hint1" class="hint">Napauta pysäyttääksesi pyöriminen</div>
-<div id="hint2" class="hint">Tuplanapauta pyöräyttääksesi kehää eteenpäin</div>
-<div id="hint7" class="hint">Triplanapauta kiihdyttääksesi hitaita palloja</div>
-<div id="hint3" class="hint">Keltainen voittaa karatessaan kehästä</div>
-<div id="hint4" class="hint">Vihreä voittaa ajan loppuessa</div>
-<div id="hint5" class="hint">Oranssi voittaa päästessään kehään ja syödessään muut pallot</div>
-<div id="hint6" class="hint">Punainen voittaa päästessään kehän keskipisteeseen</div>
-<div id="hint8" class="hint">Valuva kimalteleva pallo antaa supervoiman sen poimivalle</div>
+<div id="wheelMsg"></div>
+<div id="mine"></div>
+<div id="effectHud"></div>
+<div id="fx"></div>
+<div id="result"><div id="resultText"></div><div id="resultSub"></div><button id="resultBtn" class="rbtn" type="button"></button><button id="menuBtn" class="rbtn sec" type="button">Tasovalikko</button></div>
+<button id="help" type="button" aria-label="Ohjeet">?</button>
+<div id="menu"><div class="sheet">
+<h1>Karkaava pallo</h1>
+<h2>Voittoehdot</h2>
+<div class="ball"><span class="dot" style="color:#facc15"></span><p><b style="color:#facc15">Keltainen:</b> karkaa kehästä.</p></div>
+<div class="ball"><span class="dot" style="color:#34d399"></span><p><b style="color:#34d399">Vihreä:</b> selviä ajan loppuun.</p></div>
+<div class="ball"><span class="dot" style="color:#fb923c"></span><p><b style="color:#fb923c">Oranssi:</b> mene kehään ja syö muut.</p></div>
+<div class="ball"><span class="dot" style="color:#ef4444"></span><p><b style="color:#ef4444">Punainen:</b> pääse keskipisteeseen.</p></div>
+<h2>Onnenpyörä</h2>
+<div class="ball"><span class="dot wheel"></span><p>Pyörä arpoo pallon, jolle pelaat.</p></div>
+<h2>Erikoispallot</h2>
+<div class="ball"><span class="dot rainbow"></span><p><b>Supervoima:</b> kimalteleva pallo antaa poimijalleen supervoiman (tuplalommo, tuhoutumaton alue, tuplanopeus tai painavuus).</p></div>
+<div class="ball"><span class="dot" style="color:#c026d3"></span><p><b>Varjo:</b> heikentää palloa, johon osuu, tai poistaa sen supervoiman.</p></div>
+<div class="ball"><span class="dot tplus"></span><p><b>+20:</b> ylhäältä leijuva pallo antaa 20 sekuntia lisää, kun mikä tahansa pallo kerää sen.</p></div>
+<div class="ball"><span class="dot tminus"></span><p><b>−20:</b> alhaalta leijuva pallo vie 20 sekuntia.</p></div>
+<div class="ball"><span class="dot tchaos"></span><p><b>?:</b> alhaalta leijuva pallo sekoittaa kehän ohjauksen 15 sekunniksi, ja kehän väri muuttuu.</p></div>
+<h2>Ohjaus</h2>
+<ul>
+<li>Pyöritä kehää.</li>
+<li>Tuplanapauta: kiihdytä hitaita palloja.</li>
+</ul>
+<h2>Tasot</h2>
+<div id="levels"></div>
+<button id="startBtn" type="button" style="display:none">Jatka peliä</button>
+</div></div>
 <canvas id="canvas" width="700" height="700"></canvas>
 <script>
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
-const cx = 350, cy = 350, radius = 230;
-const rotationSpeed = 0.0015;
-let rotation = 0, rotSpeed = rotationSpeed;
-let speed = 3.7; // pallojen yleinen nopeuskerroin (alkuperäinen 4,5); pienempi = hitaampi, vaikuttaa kaikkiin palloihin
-const bumps = [];
-const hitColors = ["#facc15", "#fb7185", "#a78bfa"];
-
 let hitCount = 0; // vain äänen sävelkorkeutta varten, ei näytetä
 
 // ---------- Äänet (Web Audio API) ----------
 // Selain sallii äänen vasta käyttäjän napautuksen jälkeen, joten ääni kytkeytyy ensimmäisestä napautuksesta.
-let audioCtx = null, masterGain = null, soundOn = false, soundTouched = false;
+let audioCtx = null, masterGain = null, soundOn = false, soundTouched = false, soundWanted = false;   // soundWanted: pelaaja haluaa äänen, soundOn: ääni oikeasti soi
 const lastPlay = {};
 const SCALE = [0, 2, 4, 7, 9]; // pentatoninen asteikko: kimmokkeet soivat sopusointuisesti
 // Äänikonteksti ja sen raskaat osat valmistellaan etukäteen (heti sivun latauduttua), ei vasta ensimmäisessä napautuksessa:
@@ -230,6 +363,7 @@ function prepareAudio() {
     if (!AC) return false;
     try {
         audioCtx = new AC();
+        audioCtx.onstatechange = () => applySoundState();   // päivitä tila ja kuvake, kun konteksti oikeasti käynnistyy tai pysähtyy
         masterGain = audioCtx.createGain();
         masterGain.gain.value = 0.25;
         masterGain.connect(audioCtx.destination);
@@ -294,6 +428,14 @@ function playSound(name) {
         case "powerSpawn": tone(1200, 0.25, "sine", 0.12, 1600); break;
         case "power": [660, 880, 1320, 1760].forEach((f, i) => setTimeout(() => { if (soundOn) tone(f, 0.18, "sine", 0.28); }, i * 55)); break;
         case "spin": tone(180, 0.3, "sawtooth", 0.18, 760); noise(0.15, 0.06); break;
+        case "tick": tone(1500, 0.03, "square", 0.06); break;
+        case "wheelStop": [523, 659, 784].forEach((f, i) => setTimeout(() => { if (soundOn) tone(f, 0.25, "triangle", 0.3); }, i * 90)); break;
+        case "timePlus":  [784, 988, 1319].forEach((f, i) => setTimeout(() => { if (soundOn) tone(f, 0.22, "triangle", 0.28); }, i * 70)); break;
+        case "timeMinus": tone(520, 0.45, "sawtooth", 0.22, 110); break;
+        case "chaos":     tone(330, 0.5, "square", 0.16, 990); tone(495, 0.5, "square", 0.12, 150); break;
+        case "powerLost": tone(700, 0.35, "sine", 0.3, 120); noise(0.1, 0.1); break;
+        case "darkSpawn": tone(70, 1.0, "sawtooth", 0.22, 35); tone(105, 1.0, "sine", 0.18, 52); break;
+        case "devour":    tone(150, 0.22, "sawtooth", 0.35, 40); noise(0.12, 0.2); break;
         case "explode": noise(0.7, 0.6); tone(110, 0.7, "sine", 0.8, 30); break;
         case "winRed": [262, 330, 392, 523, 392, 523].forEach((f, i) => setTimeout(() => { if (soundOn) tone(f, 0.3, "triangle", 0.35); }, i * 110)); break;
         case "slowmo": tone(520, 0.8, "sine", 0.25, 80); noise(0.25, 0.08); break;
@@ -304,19 +446,255 @@ function playSound(name) {
         case "escapeSoft": tone(500, 0.3, "sine", 0.12, 1100); break;
     }
 }
-function setSound(on) {
-    soundOn = on && initAudio();
-    soundBtn.textContent = soundOn ? "🔊 Ääni päällä" : "🔇 Ääni pois";
+// ---------- Taustahumina ----------
+// Eteerinen ambient: pehmeä, avoin sointu (C-lydialainen/major9-tyyppinen) pehmeinä siniaaltoina. Jokaisella äänellä on oma hidas
+// tremolonsa, joten sointi hohtaa ja liikkuu. Hieman epävireessä olevat kaksoisäänet luovat kuoromaisen kimalluksen, ja
+// takaisinkytketty viive tekee tilasta ilmavan. Kuuluu hiljaa tehosteiden alla.
+let ambient = null;
+const AMBIENT_LEVEL = 0.22;
+const NOTE_PEAK_MIN = 0.11, NOTE_PEAK_RANGE = 0.07;   // satunnaisten korkeiden nuottien voimakkuus (huminan äänet ovat 0,01-0,22)   // humina suhteessa pääääneen; pienennä, jos tehosteet hukkuvat
+function startAmbient() {
+    if (!audioCtx || ambient) return;
+    const t = audioCtx.currentTime;
+    const out = audioCtx.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.linearRampToValueAtTime(AMBIENT_LEVEL, t + 5);                     // pehmeä sisääntulo
+    out.connect(masterGain);
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 1000; lp.Q.value = 0.4;
+    lp.connect(out);
+    const nodes = [];
+    // viive: ilmava, hohtava kaiku (viive ~0,6 s, takaisinkytkentä ~0,45)
+    const dly = audioCtx.createDelay(2), fb = audioCtx.createGain(), wet = audioCtx.createGain();
+    dly.delayTime.value = 0.62; fb.gain.value = 0.42; wet.gain.value = 0.42;
+    lp.connect(dly); dly.connect(fb); fb.connect(dly); dly.connect(wet); wet.connect(out);
+    // sointu: C3, C4, G4, D5, E5, G5; keskiäänillä kaksoisääni hieman epävireessä
+    const voices = [[130.81, 0.18, 0.06], [261.63, 0.22, 0.07], [261.63 * 1.0035, 0.13, 0.09], [392.0, 0.13, 0.11], [392.0 * 0.9965, 0.08, 0.08],
+                    [587.33, 0.04, 0.13], [659.26, 0.025, 0.05], [783.99, 0.01, 0.10]];   // ylimmät äänet vaimeina: sointi on pehmeä eikä kirkas
+    voices.forEach(([f, v, rate]) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), tr = audioCtx.createOscillator(), trg = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = f; g.gain.value = v;
+        tr.frequency.value = rate; trg.gain.value = v * 0.7;                    // oma hidas tremolo: ääni kuultuu ja häipyy
+        tr.connect(trg); trg.connect(g.gain);
+        o.connect(g); g.connect(lp);
+        o.start(); tr.start(); nodes.push(o, tr);
+    });
+    const lfo1 = audioCtx.createOscillator(), lfo1g = audioCtx.createGain();    // suodattimen hidas aukeaminen: sointi kirkastuu ja himmenee
+    lfo1.frequency.value = 0.05; lfo1g.gain.value = 280;
+    lfo1.connect(lfo1g); lfo1g.connect(lp.frequency); lfo1.start(); nodes.push(lfo1);
+    const lfo2 = audioCtx.createOscillator(), lfo2g = audioCtx.createGain();    // äänenvoimakkuuden hidas hengitys
+    lfo2.frequency.value = 0.04; lfo2g.gain.value = AMBIENT_LEVEL * 0.18;
+    lfo2.connect(lfo2g); lfo2g.connect(out.gain); lfo2.start(); nodes.push(lfo2);
+    // Satunnaisia korkeampia nuotteja: harvoin ja pehmeästi, ettei sointi ole tasapaksu. Pentatoninen asteikko (C-D-E-G-A),
+    // joten mikä tahansa nuotti sopii pohjaan. Nuotit kulkevat viiveen kautta ja jättävät hohtavan kaiun.
+    const bus = audioCtx.createGain();
+    bus.connect(out); bus.connect(dly);
+    const NOTES = [523.25, 587.33, 659.26, 783.99, 880.0, 1046.5];
+    let last = -1;
+    function note(freq, delay) {
+        const t0 = audioCtx.currentTime + delay, peak = NOTE_PEAK_MIN + Math.random() * NOTE_PEAK_RANGE;
+        const att = 0.5 + Math.random() * 0.9, dec = 3 + Math.random() * 2.5;
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(peak, t0 + att);                          // pehmeä alku
+        g.gain.linearRampToValueAtTime(0.0001, t0 + att + dec);                  // pitkä häipyminen
+        o.connect(g); g.connect(bus);
+        o.start(t0); o.stop(t0 + att + dec + 0.1);
+    }
+    function twinkle() {
+        if (!ambient || ambient.out !== out) return;
+        if (audioCtx.state === "running") {                                      // ei kasaannu, kun välilehti on taustalla
+            let i; do { i = Math.floor(Math.random() * NOTES.length); } while (i === last);
+            last = i;
+            note(NOTES[i], 0);
+            if (Math.random() < 0.3) note(NOTES[(i + 2) % NOTES.length], 0.7 + Math.random() * 0.6);   // joskus pieni kaksoisnuotti
+        }
+        ambient.timer = setTimeout(twinkle, 3500 + Math.random() * 6500);        // seuraava 3,5-10 s päästä
+    }
+    ambient = { out, nodes, timer: setTimeout(twinkle, 5000) };
 }
+function stopAmbient() {
+    if (!ambient) return;
+    const a = ambient; ambient = null;
+    clearTimeout(a.timer);
+    const t = audioCtx.currentTime;
+    a.out.gain.cancelScheduledValues(t);
+    a.out.gain.setValueAtTime(a.out.gain.value, t);
+    a.out.gain.linearRampToValueAtTime(0.0001, t + 0.6);                         // pehmeä häivytys
+    a.nodes.forEach(o => { try { o.stop(t + 0.7); } catch (e) {} });
+}
+// Ääni on "päällä" vain, kun äänikonteksti oikeasti on käynnissä. Selain sallii käynnistyksen vasta tietyistä käyttäjän eleistä
+// (kosketuksella tyypillisesti napautus tai kosketuksen loppu, ei aina pyyhkäisy), joten käynnistystä yritetään uudelleen
+// jokaisella eleellä, kunnes se onnistuu. Kuvake ei väitä äänen olevan päällä ennen kuin se on.
+function applySoundState() {
+    const running = !!audioCtx && audioCtx.state === "running";
+    if (soundWanted && running && !soundOn) { soundOn = true; startAmbient(); }
+    else if ((!soundWanted || !running) && soundOn) { soundOn = false; stopAmbient(); }
+    soundBtn.textContent = !soundWanted ? "🔇 Ääni pois" : (soundOn ? "🔊 Ääni päällä" : "🔈 Napauta ääntä");
+}
+function unlockAudio() {
+    if (!soundWanted || !prepareAudio()) { applySoundState(); return; }
+    if (audioCtx.state !== "running") {
+        try {   // hiljainen puskuri käyttäjän eleen aikana auttaa erityisesti iOS:ää
+            const b = audioCtx.createBuffer(1, 1, 22050), src = audioCtx.createBufferSource();
+            src.buffer = b; src.connect(audioCtx.destination); src.start(0);
+        } catch (e) {}
+        try { const r = audioCtx.resume(); if (r && r.then) r.then(applySoundState, applySoundState); } catch (e) {}
+    }
+    applySoundState();
+}
+function setSound(on) { soundWanted = on; if (on) unlockAudio(); else applySoundState(); }
 const soundBtn = document.getElementById("sound");
-soundBtn.addEventListener("click", () => { soundTouched = true; setSound(!soundOn); });
-function firstTouch(e) {
-    if (soundTouched || e.target === soundBtn) return;
-    soundTouched = true; setSound(true);
+soundBtn.addEventListener("click", () => {
+    soundTouched = true;
+    if (soundWanted && !soundOn) unlockAudio();      // ääni halutaan mutta ei vielä käy: painike yrittää käynnistää sen (painallus on sallittu ele)
+    else setSound(!soundWanted);
+});
+function gestureUnlock(e) {
+    if (e.target === soundBtn) return;
+    if (!soundTouched) { soundTouched = true; setSound(true); }   // ensimmäinen ele kytkee äänen päälle
+    else if (soundWanted && !soundOn) unlockAudio();              // yritä uudelleen jokaisella eleellä
 }
-document.addEventListener("pointerdown", firstTouch);
-document.addEventListener("keydown", firstTouch);
+for (const t of ["pointerdown", "touchstart", "pointerup", "touchend", "click", "keydown"]) document.addEventListener(t, gestureUnlock);   // yritetään heti kosketuksen alkaessa; selain hyväksyy sen vain osassa laitteista
+document.addEventListener("visibilitychange", () => {   // taustalla oleva välilehti ei soita (säästää akkua)
+    if (!audioCtx) return;
+    if (document.hidden) audioCtx.suspend(); else if (soundWanted) unlockAudio();
+});
 setTimeout(prepareAudio, 400);   // valmistele ääni heti latauksen jälkeen, ennen ensimmäistä napautusta
+
+// ---------- Pelikierros ----------
+// Peli on funktiossa, jotta tason vaihto ("Seuraava taso", "Yritä uudelleen", tasovalinta) voidaan tehdä lataamatta sivua uudelleen:
+// ääniyhteys ja huminan tila säilyvät, joten ääni pysyy päällä eikä sitä tarvitse käynnistää uudelleen kosketuksella.
+let bootCtl = null;
+function boot() {
+    if (bootCtl) { bootCtl.alive = false; bootCtl.ac.abort(); }     // lopeta edellinen kierros ja sen kuuntelijat
+    const ctl = { alive: true, ac: new AbortController() };
+    bootCtl = ctl;
+    const on = (t, f) => document.addEventListener(t, f, { signal: ctl.ac.signal });
+    hitCount = 0;
+    const dom = id => document.getElementById(id);                 // nollaa näkymä uutta kierrosta varten
+    for (const id of ["mine", "effectHud", "fx", "wheelMsg"]) dom(id).style.display = "none";
+    dom("fx").style.animation = "none";
+    dom("result").style.display = "none"; dom("result").className = ""; dom("resultSub").textContent = "";
+    dom("startBtn").style.display = "none"; dom("startBtn").textContent = "Jatka peliä";
+// ---------- Tasot ----------
+// 1: keltainen + vihreä, 2: + oranssi, 3: + punainen, 4: + toinen oranssi (tasoilla 1-4 pelaaja on keltainen),
+// 5: onnenpyörä arpoo pelaajan pallon. Erikoispallot (supervoima, varjo, +20, -20, ?) ovat mukana kaikilla tasoilla. Taso valitaan osoitteen hashista (#L3 tai #L3s = aloita heti), eteneminen tallentuu selaimeen.
+const LEVEL_DESC = ["Keltainen ja vihreä.", "Lisäksi oranssi.", "Lisäksi punainen.", "Lisäksi toinen oranssi.", "Onnenpyörä arpoo pallosi."];
+let unlockedMax = 1;
+try { unlockedMax = Math.max(1, Math.min(5, parseInt(localStorage.getItem("karkaava_taso"), 10) || 1)); } catch (e) {}
+const lvMatch = /^#L([1-5])(s?)$/.exec((typeof location !== "undefined" && location.hash) || "");
+const LEVEL = lvMatch ? +lvMatch[1] : unlockedMax;
+const AUTOSTART = !!(lvMatch && lvMatch[2]);
+unlockedMax = Math.max(unlockedMax, LEVEL);
+const cx = 350, cy = 350, radius = 230;
+let rotation = 0, rotSpeed = 0;   // kehä ei pyöri itsestään vaan pyyhkäisyllä
+let speed = 3.7; // pallojen yleinen nopeuskerroin (alkuperäinen 4,5); pienempi = hitaampi, vaikuttaa kaikkiin palloihin
+const bumps = [];
+const hitColors = ["#facc15", "#fb7185", "#a78bfa"];
+
+
+// ---------- Aloitussivu ----------
+// Peli odottaa, kunnes aloitussivun "Aloita peli" -painiketta painetaan. Painike antaa samalla äänelle tarvittavan napautuksen.
+let inMenu = true, inWheel = false, gameStarted = false;
+const menuEl = document.getElementById("menu"), startBtn = document.getElementById("startBtn"), helpBtn = document.getElementById("help");
+function setMenu(open) {
+    inMenu = open;
+    menuEl.style.display = open ? "flex" : "none";
+    document.documentElement.style.touchAction = document.body.style.touchAction = open ? "auto" : "none";   // aloitussivu vierittyy, peli ei
+}
+const levelsEl = document.getElementById("levels");
+function goLevel(n, start) { location.hash = "#L" + n + (start ? "s" : ""); boot(); }   // pehmeä uudelleenkäynnistys: sivu ei lataudu uudelleen, joten ääni pysyy päällä
+function saveProgress() { try { localStorage.setItem("karkaava_taso", String(unlockedMax)); } catch (e) {} }
+// Tehtäväkuvaus pelaajan pallon värin mukaan: "Taso 1. Olet keltainen. Karkaa kehästä!"
+const MISSION = { yellow: "Karkaa kehästä!", green: "Selviä ajan loppuun!", orange: "Mene kehään ja syö muut pallot!", red: "Pääse kehän keskipisteeseen!" };
+function playerInfo() { return WHEEL.find(c => c.id === playerColor); }
+function missionLine() { const c = playerInfo(); return "Taso " + LEVEL + ". Olet " + c.name.toLowerCase() + ". " + MISSION[c.id]; }
+function showMine() {
+    if (!playerColor) return;
+    mineEl.style.color = playerInfo().col;
+    mineEl.textContent = missionLine();
+    mineEl.style.display = "block";
+}
+// Pelin aloitus: tasolla 5 onnenpyörä arpoo ensin pelaajan pallon, muilla pelaaja on keltainen
+function beginLevel() {
+    setMenu(false);
+    if (gameStarted) return;
+    gameStarted = true;
+    startBtn.style.display = "block";
+    if (LEVEL === 5) startWheel(); else showMine();
+}
+function buildLevels() {
+    levelsEl.textContent = "";
+    for (let n = 1; n <= 5; n++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = (n === LEVEL ? "cur " : "") + (n < unlockedMax ? "done" : "");
+        const num = document.createElement("span"); num.className = "n"; num.textContent = "Taso " + n;
+        const d = document.createElement("span"); d.textContent = LEVEL_DESC[n - 1];
+        b.appendChild(num); b.appendChild(d);
+        b.disabled = n > unlockedMax;
+        b.addEventListener("click", () => { if (n === LEVEL && !gameStarted) beginLevel(); else goLevel(n, true); });
+        levelsEl.appendChild(b);
+    }
+}
+startBtn.addEventListener("click", () => setMenu(false), { signal: ctl.ac.signal });   // "Jatka peliä"
+helpBtn.addEventListener("click", () => { if (!gameOver && !finale && !inWheel) setMenu(true); }, { signal: ctl.ac.signal });
+buildLevels();
+setMenu(true);   // aloitussivu auki heti latauksen jälkeen (ja vierittyväksi)
+
+// ---------- Onnenpyörä ----------
+// Ennen pelin alkua kehä on onnenpyörä: se pyörähtää ja arpoo, minkä värisen pallon pelaaja yrittää saada voittajaksi.
+const WHEEL = [{ id: "yellow", col: "#facc15", name: "Keltainen" }, { id: "green", col: "#34d399", name: "Vihreä" },
+               { id: "orange", col: "#fb923c", name: "Oranssi" }, { id: "red", col: "#ef4444", name: "Punainen" }];
+const WHEEL_MS = 4200, WHEEL_HOLD_MS = 2000;   // pyörimisen ja tuloksen näyttämisen kesto
+const wheelMsgEl = document.getElementById("wheelMsg"), mineEl = document.getElementById("mine");
+let wheel = null, playerColor = LEVEL < 5 ? "yellow" : null;   // tasoilla 1-4 pelaaja on keltainen, tasolla 5 pyörä arpoo
+const TAU = Math.PI * 2;
+const wheelSegAt = rot => Math.floor((((-Math.PI / 2 - rot) % TAU) + TAU) % TAU / (Math.PI / 2));   // mikä väri on osoittimen (ylhäällä) kohdalla
+function startWheel() {
+    const k = Math.floor(Math.random() * 4);                                  // tasainen arvonta neljästä väristä
+    const center = k * Math.PI / 2 + Math.PI / 4 + (Math.random() - 0.5) * 0.7 * (Math.PI / 4);
+    const turns = 3 + Math.floor(Math.random() * 2);
+    wheel = { k, t: 0, from: rotation, to: rotation + (-Math.PI / 2 - center - rotation) % TAU + (turns + 1) * TAU, lastSeg: wheelSegAt(rotation), shown: false };
+    while (wheel.to - wheel.from < 3 * TAU) wheel.to += TAU;
+    inWheel = true;
+    wheelMsgEl.style.color = "#f8fafc"; wheelMsgEl.textContent = "Arvotaan…"; wheelMsgEl.style.display = "block";
+}
+function updateWheel(dt) {
+    const w = wheel;
+    w.t += dt;
+    if (w.t <= WHEEL_MS) {
+        const p = w.t / WHEEL_MS, e = 1 - Math.pow(1 - p, 3);                  // hidastuva pyörähdys
+        rotation = w.from + (w.to - w.from) * e;
+        const seg = wheelSegAt(rotation);
+        if (seg !== w.lastSeg) { w.lastSeg = seg; playSound("tick"); }
+    } else {
+        rotation = w.to;
+        if (!w.shown) {
+            w.shown = true;
+            const c = WHEEL[w.k];
+            playerColor = c.id;
+            wheelMsgEl.style.color = c.col; wheelMsgEl.textContent = "Pelaat: " + c.name;
+            showMine();
+            playSound("wheelStop");
+        }
+        if (w.t > WHEEL_MS + WHEEL_HOLD_MS) { inWheel = false; wheel = null; wheelMsgEl.style.display = "none"; }   // peli alkaa
+    }
+}
+function drawWheel() {
+    ctx.shadowBlur = 0; ctx.lineCap = "butt"; ctx.lineWidth = 30;
+    for (let i = 0; i < 4; i++) {
+        const a0 = i * Math.PI / 2 + rotation, a1 = (i + 1) * Math.PI / 2 + rotation;
+        ctx.strokeStyle = WHEEL[i].col; ctx.shadowColor = WHEEL[i].col; ctx.shadowBlur = 16;
+        if (wheel && wheel.shown && wheelSegAt(rotation) !== i) ctx.globalAlpha = 0.35;     // tuloksen jälkeen voittanut väri korostuu
+        ctx.beginPath(); ctx.arc(cx, cy, radius, a0 + 0.025, a1 - 0.025); ctx.stroke();
+        ctx.globalAlpha = 1;
+    }
+    ctx.shadowBlur = 0; ctx.fillStyle = "#f8fafc";                                          // osoitin ylhäällä
+    ctx.beginPath(); ctx.moveTo(cx - 17, cy - radius - 40); ctx.lineTo(cx + 17, cy - radius - 40); ctx.lineTo(cx, cy - radius - 8); ctx.closePath(); ctx.fill();
+}
 
 // ---------- Jälkivana ----------
 const TRAIL_LEN = 22;
@@ -372,6 +750,13 @@ let lastOrange = ball3;       // viimeksi syönyt oranssi (kamera tarkentaa siih
 const RED_SPEED = 0.3;     // ohjausnopeus kehän ulkopuolella: hyvin hidas (muut pallot 3,2), ei välttämättä ehdi reikään joka kierroksella
 const RED_IN_SPEED = 0.3;  // nopeus kehän sisällä matkalla keskipisteeseen
 const RED_KNOCK = 10;      // kimpoamisnopeus kontaktissa toiseen palloon (kevyt pallo lentää kauas)
+const RED_PLOP_SPEED = 3.6;   // reiän kohdalla punainen plumpsahtaa kehän läpi tällä nopeudella (muuten hidas)
+const RED_PLOP_NEAR = 50;     // reiän kohdalla (ulkopuolella) = keskipiste reiän kulmassa, enintään näin lähellä kehän viivaa (px)
+const RED_PLOP_DWELL = 72;       // reiän on oltava punaisen kohdalla näin monta alistepeittä (~0,3 s) ennen plumpsahdusta
+const RED_PLOP_MAX_SPIN = 0.008; // kehän pyöriessä tätä nopeammin (rad/ruutu) reikä vain vilahtaa ohi: ei plumpsahdusta
+const RED_PLOP_NEAR_IN = 30;  // sama sisäpuolella (tiukempi, ettei sisään tullut punainen heti pompi ulos)
+const RED_PLOP_COOL = 120;    // sisään plumpsahduksen jälkeen näin monta alistepeittä ei uutta plumpsahdusta
+const RED_PLOP_COOL_OUT = 700; // ulos plumpsahduksen jälkeen pidempi tauko, jotta punainen ehtii kiertää pois reiän kohdalta (ei edestakaista pomppimista)
 const RED_STEER = 0.04;    // kuinka nopeasti pallo ohjaa itsensä haluttuun suuntaan (alistepeittäin)
 const RED_ORBIT = radius + 11 + 16; // kiertoradan säde kehän ulkopuolella
 const RED_DIR = -1;        // kiertosuunta: aina vastapäivään (ruudulla); sisäänkäyntiä haetaan vain tätä reittiä
@@ -379,12 +764,12 @@ function makeRed() {
     const ang = Math.random() * Math.PI * 2, dir = RED_DIR;
     const b = { x: cx + Math.cos(ang) * RED_ORBIT, y: cy + Math.sin(ang) * RED_ORBIT, vx: 0, vy: 0, r: 11,
                 color: "#ef4444", counted: false, red: true, inside: false, passing: false, fromInside: false,
-                diving: false, orbitDir: dir, escaped: false, cool: 0, flash: 0, trail: [] };
+                diving: false, orbitDir: dir, escaped: false, cool: 0, flash: 0, plopCool: 0, plopT: 0, trail: [] };
     b.vx = -Math.sin(ang) * dir * RED_SPEED; b.vy = Math.cos(ang) * dir * RED_SPEED;
     return b;
 }
 const ball4 = makeRed();
-const balls = [ball1, ball2, ball3, ball4, ball5];
+const balls = LEVEL === 1 ? [ball1, ball2] : LEVEL === 2 ? [ball1, ball2, ball3] : LEVEL === 3 ? [ball1, ball2, ball3, ball4] : [ball1, ball2, ball3, ball4, ball5];   // tason pallot (yksi oranssi tasoilla 2-3, kaksi tasoilta 4)
 let redArrived = false, explosion = null;
 let yellowEaten = false;
 // Punainen on kehässä (sisällä tai reiän läpi menossa): oranssin pitää syödä myös se voittaakseen
@@ -436,7 +821,7 @@ function drawCircle() {
         }
         const w=wall(a), wa=a+rotation;
         const x=cx+w.r*Math.cos(wa), y=cy+w.r*Math.sin(wa);
-        const bump=findBump(a), color=sealAt(a)?SEAL_GREEN:(bump?bump.color:"#60a5fa");
+        const bump=findBump(a), color=sealAt(a)?SEAL_GREEN:(bump?bump.color:(effect?effect.def.col:"#60a5fa"));
         if(!drawing || color!==previousColor) {
             if(drawing) ctx.stroke();
             ctx.beginPath(); ctx.moveTo(x,y); ctx.strokeStyle=color;
@@ -477,8 +862,15 @@ function bounce(ball, worldAngle) {
     const a=worldAngle-rotation;
     let snd=null;
     if(ball.orange) snd="orange";                       // oranssi ei kolhi eikä korjaa kehää
-    else if(ball.counted) { const bp=damageBump(a, ball.power==="yellow"?2:1); snd=(bp && bp.broken)?"break":"hit"; }
-    else if(ball.power==="green" && greenPowerUses<GREEN_POWER_MAX) { if(!sealAt(a)) greenSeal(a); snd="seal"; }
+    else if(ball.counted) {
+        if(ball.dentFree>0) { ball.dentFree--; snd="hit"; }          // heikennetty keltainen: ei lommoa
+        else { const bp=damageBump(a, ball.power==="yellow"?2:1); snd=(bp && bp.broken)?"break":"hit"; }
+    }
+    else if(ball.power==="green" && greenPowerUses<GREEN_POWER_MAX) {
+        if(!sealAt(a)) { if(ball.weakLeft>0) ball.weakLeft--; else greenSeal(a); }   // heikennetty vihreä ei tee tuhoutumatonta aluetta
+        snd="seal";
+    }
+    else if(ball.weakLeft>0 && findBump(a)) { ball.weakLeft--; snd="hit"; }          // heikennetty vihreä ei tasoita lommoa
     else if(healBump(a)) snd="heal";
     const outward = ball.orange && !ball.inside;        // ulkopuolinen oranssi kimpoaa kehän ulkopinnasta
 
@@ -490,7 +882,8 @@ function bounce(ball, worldAngle) {
     const dx=ball.x-cx, dy=ball.y-cy;
     const side=nx*dx+ny*dy;
     if(outward ? side<0 : side>0) { nx=-nx; ny=-ny; }
-    const wallVx=-rotSpeed*dy, wallVy=rotSpeed*dx;
+    const wv=Math.max(-0.003,Math.min(0.003,rotSpeed));   // kehän liike vaikuttaa kimmokkeeseen vain lievästi
+    const wallVx=-wv*dy, wallVy=wv*dx;
     const rvx=ball.vx-wallVx, rvy=ball.vy-wallVy, dot=rvx*nx+rvy*ny;
     ball.vx-=2*dot*nx; ball.vy-=2*dot*ny;
     const rr = outward ? r+ball.r+2 : r-ball.r-2;
@@ -606,7 +999,10 @@ function stepBall(ball) {
         if(!ball.counted) {                                     // jokainen poistuva vihreä pallo tukkii reiän
             const local=angle-rotation;
             const hb=bumps.find(b=>b.broken && Math.abs(angleDiff(local,b.angle))<b.holeHalf);
-            if(hb) { startSeal(ball, hb); return; }
+            if(hb) {
+                if(ball.weakLeft>0) ball.weakLeft--;              // heikennetty vihreä ei tuki reikää vaan karkaa siitä
+                else { startSeal(ball, hb); return; }
+            }
         }
         ball.passing=true;
     }
@@ -681,9 +1077,19 @@ function slideFromWall(ball, angle, wr) {
 function stepRed(ball) {
     const dx0 = ball.x - cx, dy0 = ball.y - cy, dist0 = Math.hypot(dx0, dy0) || 1;
     const ux = dx0 / dist0, uy = dy0 / dist0;
-    const S = (ball.inside || ball.passing) ? RED_IN_SPEED : RED_SPEED;
-    let dvx, dvy;
-    if (ball.inside || ball.passing) {
+    const S = ((ball.inside || ball.passing) ? RED_IN_SPEED : RED_SPEED) * (ball.slow ? 0.75 : 1);   // heikennetty: -25 %
+    let dvx = 0, dvy = 0;
+    if (ball.plopCool > 0) ball.plopCool--;
+    if (ball.passing) {
+        // Plumps: reiän kohdalla punainen kulkee nopeasti kehän läpi reiän keskikohdan kautta ja jatkaa sitten taas hitaasti
+        ball.plopT = (ball.plopT || 0) + 1;
+        const h = nearestHole(Math.atan2(dy0, dx0));
+        const wa = h ? h.wa : Math.atan2(dy0, dx0);
+        const tr = ball.fromInside ? radius + 70 : radius - 70;          // kohde kehän toisella puolella
+        const px = cx + tr * Math.cos(wa), py = cy + tr * Math.sin(wa);
+        const ddx = px - ball.x, ddy = py - ball.y, dd = Math.hypot(ddx, ddy) || 1;
+        ball.vx = ddx / dd * RED_PLOP_SPEED; ball.vy = ddy / dd * RED_PLOP_SPEED;
+    } else if (ball.inside) {
         dvx = -ux * S; dvy = -uy * S;                          // kohti keskipistettä
     } else {
         const h = nearestHole(Math.atan2(dy0, dx0));
@@ -695,7 +1101,7 @@ function stepRed(ball) {
             const radial = Math.max(-1, Math.min(1, (RED_ORBIT - dist0) * 0.05));
             dvx = -uy * dir * sp + ux * radial * sp;
             dvy =  ux * dir * sp + uy * radial * sp;
-        } else if (h && Math.abs(h.d) < (ball.diving ? 0.12 : 0.07)) {
+        } else if (h && ball.plopCool <= 0 && Math.abs(h.d) < (ball.diving ? 0.12 : 0.07)) {   // plumpsahduksen jälkeisen tauon aikana ei sukelleta takaisin
             ball.diving = true;                                // reiän kohdalla: sukellus sisään
             const tr = radius - 60, px = cx + tr * Math.cos(h.wa), py = cy + tr * Math.sin(h.wa);
             const ddx = px - ball.x, ddy = py - ball.y, dd = Math.hypot(ddx, ddy) || 1;
@@ -708,7 +1114,7 @@ function stepRed(ball) {
             dvy =  ux * dir * S + uy * radial * S;
         }
     }
-    ball.vx += (dvx - ball.vx) * RED_STEER; ball.vy += (dvy - ball.vy) * RED_STEER;
+    if (!ball.passing) { ball.vx += (dvx - ball.vx) * RED_STEER; ball.vy += (dvy - ball.vy) * RED_STEER; }
 
     ball.x += ball.vx * speed * timeScale / 12; ball.y += ball.vy * speed * timeScale / 12;
     const lo = ball.r, hi = 700 - ball.r;
@@ -720,18 +1126,31 @@ function stepRed(ball) {
 
     const dx = ball.x - cx, dy = ball.y - cy, distance = Math.hypot(dx, dy);
     const angle = Math.atan2(dy, dx), w = wall(angle - rotation), hole = holeAt(angle);
+    const settle = () => {                                              // plumpsahdus valmis: takaisin hitaaseen etenemiseen
+        ball.passing = false; ball.plopT = 0; ball.plopCool = ball.inside ? RED_PLOP_COOL : RED_PLOP_COOL_OUT;
+        const S2 = (ball.inside ? RED_IN_SPEED : RED_SPEED) * (ball.slow ? 0.75 : 1), m = Math.hypot(ball.vx, ball.vy) || 1;
+        ball.vx *= S2 / m; ball.vy *= S2 / m;
+    };
     if (!ball.passing) {
-        const touching = ball.inside ? distance + ball.r >= w.r : distance - ball.r <= w.r;
-        if (touching) {
-            if (hole) { ball.passing = true; ball.fromInside = ball.inside; }
-            else slideFromWall(ball, angle, w.r);
+        // Reiän kohdalla (keskipiste reiän kulmassa ja lähellä kehää) punainen plumpsahtaa läpi, sisään tai ulos, mutta vasta kun
+        // reikä on pysynyt sen kohdalla hetken (~0,3 s) eikä kehä pyöri nopeasti. Ohi vilahtava reikä ei vie punaista mukanaan.
+        const nearRing = ball.inside ? distance >= radius - RED_PLOP_NEAR_IN : distance <= radius + RED_PLOP_NEAR;
+        if (hole && nearRing && Math.abs(rotSpeed) < RED_PLOP_MAX_SPIN) ball.plopDwell = (ball.plopDwell || 0) + 1; else ball.plopDwell = 0;
+        const ready = ball.plopCool <= 0 && ball.plopDwell >= RED_PLOP_DWELL;
+        if (hole && nearRing && ready) { ball.passing = true; ball.fromInside = ball.inside; ball.plopT = 0; ball.plopDwell = 0; }
+        else {
+            const touching = ball.inside ? distance + ball.r >= w.r : distance - ball.r <= w.r;
+            if (touching) {
+                if (hole) { if (ball.plopCool <= 0) { ball.passing = true; ball.fromInside = ball.inside; ball.plopT = 0; ball.plopDwell = 0; } }   // fyysisesti reiässä kehän tasolla: kulkee läpi (tauon aikana reikä on vain auki)
+                else slideFromWall(ball, angle, w.r);
+            }
         }
     } else if (ball.fromInside) {
-        if (distance - ball.r > radius) { ball.inside = false; ball.passing = false; }
-        else if (distance + ball.r < w.r - 4) ball.passing = false;
+        if (distance - ball.r > radius) { ball.inside = false; settle(); }          // ulkona
+        else if (ball.plopT > 160) settle();                                         // varmistus: ei jää jumiin
     } else {
-        if (distance + ball.r < radius - 26) { ball.inside = true; ball.passing = false; }
-        else if (distance - ball.r > radius) ball.passing = false;
+        if (distance + ball.r < radius - 26) { ball.inside = true; settle(); }      // sisällä
+        else if (ball.plopT > 160) settle();
     }
     // perillä: täsmälleen keskipisteessä räjähtää
     if (ball.inside && !ball.passing && distance < 6) { redArrived = true; ball.eaten = true; }
@@ -756,6 +1175,11 @@ function bounceOffHeavy(r, o) {
     if (dot < 0) { o.vx -= 2 * dot * nx; o.vy -= 2 * dot * ny; }
     o.x = r.x + nx * (minD + 1); o.y = r.y + ny * (minD + 1);
 }
+// Heikennetty oranssi ei syö ensimmäisellä kerralla vaan kimpoaa osumastaan
+function orangeEat(o, v) {
+    if (o.weakLeft > 0) { o.weakLeft--; bounceOffHeavy(v, o); playSound("click"); return; }
+    eat(o, v);
+}
 function eat(o, v) {
     v.eaten = true;
     lastOrange = o;
@@ -765,12 +1189,13 @@ function eat(o, v) {
 }
 
 // ---------- Pelin kulku ----------
-const GAME_MS = 120000;   // peliaika
-const PAUSE_MS = 2500;    // kuinka kauan napautus pysäyttää kehän pyörimisen
+const GAME_MS = 120000;   // peliaika: kaikilla tasoilla 120 s
 const timerEl = document.getElementById("timer");
+timerEl.textContent = "Aika: " + GAME_MS / 1000 + " s";
 const resultEl = document.getElementById("result");
-const resultTextEl = document.getElementById("resultText");
-let gameOver = false, timeLeft = GAME_MS, lastTs = null, pauseLeft = 0, restartDelay = 0, shownSecs = -1;
+const resultTextEl = document.getElementById("resultText"), resultSubEl = document.getElementById("resultSub");
+const resultBtnEl = document.getElementById("resultBtn"), menuBtnEl = document.getElementById("menuBtn");
+let gameOver = false, timeLeft = GAME_MS, lastTs = null, restartDelay = 0, shownSecs = -1;
 
 function updateTimer() {
     const secs = Math.max(0, Math.ceil(timeLeft / 1000));
@@ -822,9 +1247,17 @@ function focusPoint(w) {
 }
 function endGame(winner) {
     gameOver = true;
+    effect = null; effectEl.style.display = "none";   // sekoitus päättyy pelin loppuessa
     restartDelay = 700; // estää vahingossa tapahtuvan uudelleenaloituksen
     resultEl.className = winner;
     resultTextEl.textContent = { green: "Vihreä voittaa!", yellow: "Keltainen voittaa!", orange: "Oranssi voittaa!", red: "Punainen voittaa!" }[winner];
+    const won = winner === playerColor;
+    if (won) { unlockedMax = Math.max(unlockedMax, Math.min(5, LEVEL + 1)); saveProgress(); }
+    resultSubEl.textContent = won ? (LEVEL < 5 ? "Taso " + LEVEL + " läpäisty!" : "Kaikki tasot läpäisty!") : "Pallosi ei voittanut.";
+    resultSubEl.style.color = won ? "#4ade80" : "#fca5a5";
+    resultBtnEl.textContent = won ? (LEVEL < 5 ? "Seuraava taso" : "Pelaa taso 5 uudelleen") : "Yritä uudelleen";
+    resultBtnEl.onclick = () => { if (restartDelay <= 0) goLevel(won && LEVEL < 5 ? LEVEL + 1 : LEVEL, true); };
+    menuBtnEl.onclick = () => { if (restartDelay <= 0) goLevel(LEVEL, false); };
     resultEl.style.display = "flex";
     playSound({ green: "win", yellow: "winYellow", orange: "winOrange", red: "winRed" }[winner]);
 }
@@ -832,9 +1265,6 @@ function endGame(winner) {
 const SLOW_LIMIT = 1.5;      // tätä hitaampi (ryömivä) pallo saa buustin; lähtönopeus on 3,2
 const BOOST = 1.6;           // buustin kerroin
 const BOOST_MIN = 3.8;       // buustattu pallo saa vähintään tämän nopeuden (lähtönopeus on 3,2)
-const TAP_WINDOW_MS = 300;                 // napautukset tämän ikkunan sisällä lasketaan yhdeksi eleeksi
-const SPIN_ANGLE = Math.PI / 4;            // tuplanapautus: 1/8 kierrosta eteenpäin
-let spinLeft = 0, tapCount = 0, tapTimer = null;
 function boostSlowBalls() {
     let any = false;
     for (const b of balls) {
@@ -852,32 +1282,128 @@ function boostSlowBalls() {
     }
     if (any) playSound("boost");
 }
-// Napautukset: yksi pysäyttää kehän pyörimisen hetkeksi, kaksi pyöräyttää kehää nopeasti 1/8 kierrosta eteenpäin,
-// kolme kiihdyttää hitaita palloja. Ele ratkaistaan, kun napautukset loppuvat (tai kolmas napautus tulee).
-// Pelin päätyttyä napautus aloittaa uuden pelin.
-function resolveTaps() {
-    const n = tapCount;
-    tapCount = 0; tapTimer = null;
-    if (gameOver || finale) return;
-    if (n === 1) pauseLeft = PAUSE_MS;
-    else if (n === 2) { spinLeft = Math.min(spinLeft + SPIN_ANGLE, 2 * SPIN_ANGLE); pauseLeft = 0; playSound("spin"); }
-    else boostSlowBalls();
+// ---------- Pyyhkäisy pyörittää kehää ----------
+// Pyyhkäisyn suunta mukailee kehän muotoa sen mukaan, missä kohtaa ruutua pyyhkäisee: kehän tangentin suuntainen liike
+// pyörittää kehää samaan suuntaan. Yläreunassa oikealta vasemmalle = vastapäivään, alareunassa oikealta vasemmalle = myötäpäivään;
+// oikeassa reunassa ylös = vastapäivään, vasemmassa reunassa ylös = myötäpäivään. Kehää kohti tai siitä poispäin (säteen suuntaan)
+// liike ei pyöritä, koska siinä ei ole kehän suuntaista osaa. Aivan keskipisteen lähellä, jossa tangenttia ei voi laskea,
+// pätee yksinkertainen sääntö: ylös tai oikealle = vastapäivään, alas tai vasemmalle = myötäpäivään.
+// Mitä nopeampi pyyhkäisy, sitä nopeampi pyörähdys, ja mitä pidempi pyyhkäisy, sitä pidempi pyörähdys (nopeus hiipuu tasaisesti nollaan).
+// Toimii myös silloin, kun sormi pysyy koko ajan kiinni ruudussa: kehä pyörii jo vedon aikana ja seuraa sormen
+// nopeutta ja suuntaa. Suunnan vaihtaminen kesken vedon kääntää pyörimissuunnan.
+const SWIPE_MIN_PX = 30;          // tätä lyhyempi liike on napautus
+const START_PX = 6;               // näin pitkän liikkeen jälkeen pyyhkäisy alkaa (pienempi on napautus tai tärähdys)
+const CENTER_FRAC = 0.12;         // aivan keskipisteen lähellä (tätä osuutta säteestä lähempänä) tangenttia ei voi laskea, joten käytetään yksinkertaista sääntöä
+const SWIPE_SPEED_GAIN = 0.07;    // kulmanopeus (rad/ruutu) pyyhkäisynopeutta (px/ms) kohden
+const SWIPE_MIN_W = 0.014, SWIPE_MAX_W = 0.16;
+const SWIPE_MS_PER_PX = 9;        // pyörähdyksen kesto (ms) pyyhkäisyn pituutta (px) kohden
+const SWIPE_MIN_MS = 300, SWIPE_MAX_MS = 6000;
+const LIVE_GAIN = 2.5;            // sormi kiinni ruudussa: pyöritys on herkempi (sama sormen liike pyörittää kehää enemmän)
+const LIVE_MIN_PX = 8;            // sormi kiinni ruudussa: pyöritys alkaa jo näin lyhyen liikkeen jälkeen (nostettu sormi: SWIPE_MIN_PX)
+const IDLE_STOP_MS = 80;          // jos sormi on kiinni ruudussa mutta ei liiku näin kauan, kehä pysähtyy heti
+const REVERSE_PX = 4;             // näin paljon vastakkaiseen suuntaan liikkuminen kääntää suunnan (vanha suunta pysähtyy jo ensimmäisestä vastakkaisesta liikkeestä)
+const TAP_WINDOW_MS = 400;        // kaksi napautusta tämän ajan sisällä = nopeusbuusti
+let spinW = 0, spinT = 1, spinLeft = 0, tapTimes = [], pointer = null;
+// Kehän keskipiste ja säde ruutukoordinaateissa (kangas skaalautuu ikkunaan)
+function ringGeom() {
+    const r = (typeof canvas.getBoundingClientRect === "function") ? canvas.getBoundingClientRect() : null;
+    if (!r || !r.width) { const iw = window.innerWidth || 700, ih = window.innerHeight || 700; return { x: iw / 2, y: ih / 2, R: Math.min(iw, ih) * 0.95 * radius / 700 }; }
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, R: radius * r.width / 700 };
 }
-document.addEventListener("pointerdown", e => {
-    if (e.target === soundBtn) return;
-    if (gameOver) { if (restartDelay <= 0) location.reload(); return; }
-    if (finale) return;
-    tapCount++;
-    clearTimeout(tapTimer);
-    if (tapCount >= 3) resolveTaps();
-    else tapTimer = setTimeout(resolveTaps, TAP_WINDOW_MS);
+// Liike (dx,dy) pisteessä (x,y) kehän tangentin suuntaan (px, + = myötäpäivään, - = vastapäivään)
+function tangentStep(g, x, y, dx, dy) {
+    const rx = x - g.x, ry = y - g.y, d = Math.hypot(rx, ry);
+    const simple = Math.abs(dy) >= Math.abs(dx) ? dy : -dx;       // keskellä: alas/vasen = +, ylös/oikea = -
+    if (d < 1e-6) return simple;
+    const tang = (rx * dy - ry * dx) / d;                          // sädevektorin ja liikkeen ristitulo / säde
+    const w = Math.min(1, d / (g.R * CENTER_FRAC));                // sulava siirtymä keskialueelta tangenttisääntöön
+    return w * tang + (1 - w) * simple;
+}
+// dir: -1 = vastapäivään, +1 = myötäpäivään
+function setSpin(dir, lenPx, speedPxMs) {
+    if (effect) {                                   // sekoituksen vaikeutukset
+        if (effect.def.id === "reverse") dir = -dir;
+        else if (effect.def.id === "slow") speedPxMs *= 0.35;
+        else if (effect.def.id === "fast") speedPxMs *= 2.4;
+    }
+    const w = Math.max(SWIPE_MIN_W, Math.min(SWIPE_MAX_W, speedPxMs * SWIPE_SPEED_GAIN));
+    const T = Math.max(SWIPE_MIN_MS, Math.min(SWIPE_MAX_MS, lenPx * SWIPE_MS_PER_PX));
+    spinW = dir * w; spinT = T; spinLeft = T;
+}
+function recentSpeed(p, now) {    // sormen tangentin suuntainen nopeus (px/ms) viimeisen ~0,1 s ajalta
+    const first = p.s[0];
+    return Math.abs(p.c - first.c) / Math.max(16, now - first.t);
+}
+function registerTap() {          // tuplanapautus kiihdyttää hitaita palloja
+    const now = performance.now();
+    tapTimes = tapTimes.filter(t => now - t < TAP_WINDOW_MS);
+    tapTimes.push(now);
+    if (tapTimes.length >= 2) { tapTimes = []; boostSlowBalls(); }
+}
+on("pointerdown", e => {
+    if (e.target === soundBtn || e.target === helpBtn || inMenu || inWheel) return;
+    if (gameOver) return;                  // pelin päätyttyä painikkeet hoitavat jatkon
+    if (finale || pointer) return;
+    spinLeft = 0;                 // sormi takaisin ruudulle pysäyttää vielä pyörivän kehän heti
+    pointer = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), started: false,
+                lx: e.clientX, ly: e.clientY, c: 0, s: [], dir: 0, len: 0, opp: 0, live: false, lastMoveT: performance.now() };
 });
+on("pointermove", e => {
+    const p = pointer;
+    if (!p || e.pointerId !== p.id) return;
+    const t = performance.now();
+    if (!p.started) {                                   // odota, että liike on riittävän pitkä
+        if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < START_PX) return;
+        p.started = true; p.c = 0; p.s = [{ c: 0, t: p.t0 }];
+    }
+    p.lastMoveT = t;
+    const g = ringGeom();
+    const mx = (e.clientX + p.lx) / 2, my = (e.clientY + p.ly) / 2;
+    const step = tangentStep(g, mx, my, e.clientX - p.lx, e.clientY - p.ly);
+    p.lx = e.clientX; p.ly = e.clientY;
+    p.c += step;
+    p.s.push({ c: p.c, t });
+    while (p.s.length > 2 && t - p.s[0].t > 120) p.s.shift();   // nopeus lasketaan viimeisen ~0,1 s ajalta
+    if (step !== 0) {
+        const sd = Math.sign(step);
+        if (p.dir === 0 || sd === p.dir) { p.dir = sd; p.len += Math.abs(step); p.opp = 0; }
+        else {
+            if (p.opp === 0) { p.oppC = p.c - step; p.oppT = t - 16; }       // missä ja milloin vastakkainen liike alkoi
+            p.opp += Math.abs(step);
+            if (p.live) spinLeft = 0;                    // vastakkainen liike: vanha pyörimissuunta pysähtyy heti (ei hyppyä väärään suuntaan)
+            if (p.opp >= REVERSE_PX) {                   // suunta kääntyi: pyöritys jatkuu heti uuteen suuntaan
+                p.dir = sd; p.len = p.opp; p.opp = 0;
+                p.s = [{ c: p.oppC, t: p.oppT }, { c: p.c, t }];
+            }
+        }
+    }
+    // Sormi kiinni ruudussa: pyöritys alkaa ja päivittyy jo vedon aikana
+    if (p.opp === 0 && p.len >= (p.live ? 2 : LIVE_MIN_PX) && !gameOver && !finale) {   // ei vastakkaisen liikkeen aikana
+        setSpin(p.dir, p.len, recentSpeed(p, t) * LIVE_GAIN);
+        if (!p.live) { p.live = true; playSound("spin"); }
+    }
+});
+function endPointer(e) {
+    if (!pointer || e.pointerId !== pointer.id) return;
+    const p = pointer; pointer = null;
+    if (gameOver || finale) return;
+    if (p.live) return;           // pyöritys on jo käynnissä vedon aikana, ja se hiipuu itsestään
+    const dx = e.clientX - p.x0, dy = e.clientY - p.y0;
+    if (Math.hypot(dx, dy) < SWIPE_MIN_PX) { registerTap(); return; }
+    // Pyyhkäisy ilman välissä tulleita liiketapahtumia (nopea näpäys): pyöritys vasta nostettaessa
+    const delta = tangentStep(ringGeom(), (p.x0 + e.clientX) / 2, (p.y0 + e.clientY) / 2, dx, dy), len = Math.abs(delta);
+    if (len < 10) return;         // lähes säteen suuntainen liike ei pyöritä
+    setSpin(delta < 0 ? -1 : 1, len, len / Math.max(50, performance.now() - p.t0));
+    playSound("spin");
+}
+on("pointerup", endPointer);
+on("pointercancel", endPointer);
 
 // ---------- Supervoimapallo ----------
 // Valuu ylhäältä alas ruudun läpi kehästä välittämättä, muutaman kerran pelin aikana.
 // Kun joku pallo poimii sen, uusia ei enää tule. Poimija saa värikkään reunuksen ja pallon värin mukaisen supervoiman.
 const POWER_R = 10, POWER_SPEED = 0.13;   // 0,13 px/ms eli noin 5 s ruudun läpi
-const powerTimes = [8000 + Math.random() * 27000, 40000 + Math.random() * 35000, 80000 + Math.random() * 28000];
+const powerTimes = [8000 + Math.random() * 27000, 40000 + Math.random() * 35000, 80000 + Math.random() * 28000];   // kaikilla tasoilla
 let powerBall = null, powerTaken = false, animT = 0;
 function givePower(b) {
     if (b.red) b.power = "red";
@@ -917,6 +1443,169 @@ function drawPowerBall() {
     ctx.beginPath(); ctx.arc(powerBall.x, powerBall.y, POWER_R + 3, 0, Math.PI * 2); ctx.stroke();
     ctx.shadowBlur = 0;
 }
+// ---------- Varjopallo ----------
+// Pahaenteinen violetti pallo liikkuu täsmälleen kuten supervoimapallo (sama nopeus, kaarteleva liike ja sama sivusuuntainen alue),
+// mutta alareunasta ylöspäin, ja ilmestyy yhtä usein. Se ei syö palloa vaan heikentää sen: osuu vain yhteen palloon ja häviää
+// ensimmäisestä törmäyksestä, eikä uusia enää tule. Supervoimapalloon osuessaan molemmat häviävät.
+// Heikentyneellä pallolla on violetti reunus niin kauan kuin heikennys on voimassa.
+// Jos varjo osuu palloon, jolla on supervoima, se ei heikennä palloa vaan poistaa supervoiman: pallon ominaisuudet palaavat
+// tavallisiksi (sateenkaarireunus katoaa).
+//   keltainen: seuraavat 20 törmäystä kehään eivät lommota
+//   vihreä: seuraavat 5 lommo-osumaa eivät korjaa lommoa eikä tukita reikää
+//   punainen: nopeus -25 %
+//   oranssi: ensimmäinen syönti korvautuu kimpoamisella
+const DARK_R = 12;
+const darkTimes = [8000 + Math.random() * 27000, 40000 + Math.random() * 35000, 80000 + Math.random() * 28000];   // kaikilla tasoilla
+let darkBall = null, darkDone = false;     // darkDone: ensimmäinen törmäys tapahtunut, uusia ei tule
+// Onko pallon heikennys vielä voimassa? (reunus näkyy vain silloin)
+const weakActive = b => b.red ? !!b.slow : b.orange ? b.weakLeft > 0 : b.counted ? b.dentFree > 0 : b.weakLeft > 0;
+function weaken(b) {
+    b.weakened = true;
+    if (b.red) b.slow = true;                        // nopeus -25 %
+    else if (b.orange) b.weakLeft = 1;               // ensimmäinen syönti korvautuu kimpoamisella
+    else if (b.counted) b.dentFree = 20;             // keltainen: 20 lommotonta törmäystä
+    else b.weakLeft = 5;                             // vihreä: 5 lommo-osumaa, joissa korjaus/tukkiminen ei toimi
+    playSound("devour");
+}
+function removePower(b) {
+    if (b.orange) { b.vx /= 2; b.vy /= 2; }          // oranssin tuplanopeus palautuu normaaliksi
+    b.power = null;                                  // muut supervoimat (tuplalommo, tuhoutumaton alue, painavuus) lakkaavat
+    playSound("powerLost");
+}
+function updateDark(elapsed, dt) {
+    if (!darkBall && !darkDone && !finale && darkTimes.length && elapsed >= darkTimes[0]) {
+        darkTimes.shift();
+        const bx = cx - radius + Math.random() * 2 * radius;   // sama sivuttaisalue kuin supervoimapallolla: kehän leveys
+        darkBall = { bx, x: bx, y: 700 + DARK_R, ph: Math.random() * Math.PI * 2, trail: [] };
+        playSound("darkSpawn");
+    }
+    if (!darkBall) return;
+    darkBall.y -= POWER_SPEED * dt * timeScale;       // sama nopeus kuin supervoimapallolla, ylöspäin
+    darkBall.x = Math.max(cx - radius, Math.min(cx + radius, darkBall.bx + Math.sin(darkBall.y * 0.03 + darkBall.ph) * 16));   // sama heilunta
+    darkBall.trail.push({ x: darkBall.x, y: darkBall.y });
+    if (darkBall.trail.length > 26) darkBall.trail.shift();
+    if (darkBall.y < -DARK_R) { darkBall = null; return; }            // poistui yläreunasta
+    if (finale || gameOver) return;
+    if (powerBall && Math.hypot(powerBall.x - darkBall.x, powerBall.y - darkBall.y) < DARK_R + POWER_R) {
+        powerBall = null; darkBall = null; darkDone = true;           // molemmat häviävät
+        playSound("devour");
+        return;
+    }
+    for (const b of balls) {
+        if (b.eaten || b.sealing || b.escaped) continue;
+        if (Math.hypot(b.x - darkBall.x, b.y - darkBall.y) < DARK_R + b.r) {
+            if (b.power) removePower(b); else weaken(b);              // supervoima poistuu, muuten pallo heikkenee (vain tämä yksi pallo)
+            darkBall = null; darkDone = true;                         // varjo häviää ensimmäisestä törmäyksestä, uusia ei tule
+            return;
+        }
+    }
+}
+function drawDark() {
+    const pulse = 0.5 + 0.5 * Math.sin(animT / 140);
+    ctx.shadowBlur = 0; ctx.fillStyle = "#7e22ce";
+    const n = darkBall.trail.length;
+    for (let i = 0; i < n - 1; i++) {                                 // violetti savuvana
+        const t = i / n;
+        ctx.globalAlpha = t * 0.35;
+        ctx.beginPath(); ctx.arc(darkBall.trail[i].x, darkBall.trail[i].y, DARK_R * (0.3 + 0.7 * t), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowColor = "#e11d48"; ctx.shadowBlur = 18 + 14 * pulse;
+    ctx.fillStyle = "#14041f";
+    ctx.beginPath(); ctx.arc(darkBall.x, darkBall.y, DARK_R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#c026d3"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(darkBall.x, darkBall.y, DARK_R, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.fillStyle = "#e11d48";                    // hehkuva punainen ydin
+    ctx.globalAlpha = 0.55 + 0.45 * pulse;
+    ctx.beginPath(); ctx.arc(darkBall.x, darkBall.y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+}
+function drawWeakRing(b) {   // heikennetyn pallon merkki: himmeä violetti reunus
+    ctx.strokeStyle = "#a21caf"; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r + (b.power ? 7 : 3.5), 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+}
+// ---------- Aikapallot ja sekoituspallo ----------
+// Leijuvat kuten supervoimapallo (sama nopeus, heilunta ja sivuttaisalue): +20 yläreunasta, -20 ja ? alareunasta.
+// Mikä tahansa pallo voi kerätä ne. Kaikilla tasoilla.
+//   +20: peliaikaa +20 s    -20: peliaikaa -20 s    ?: sekoittaa kehän ohjauksen 15 s (kehän väri muuttuu)
+const FLOAT_R = 13;
+const FLOATERS = [
+    { id: "plus",  from: "top",    label: "+20", fill: "#f0fdf4", ring: "#84cc16", txt: "#14532d",
+      times: [18000 + Math.random() * 30000, 70000 + Math.random() * 35000],
+      pick() { timeLeft += 20000; showFx("+20 s", "#a3e635"); playSound("timePlus"); } },
+    { id: "minus", from: "bottom", label: "\u221220", fill: "#0b1220", ring: "#f43f5e", txt: "#fda4af",
+      times: [30000 + Math.random() * 30000, 80000 + Math.random() * 30000],
+      pick() { timeLeft = Math.max(0, timeLeft - 20000); showFx("\u221220 s", "#fb7185"); playSound("timeMinus"); } },
+    { id: "chaos", from: "bottom", label: "?", fill: "#2e1065", ring: "#e879f9", txt: "#f5d0fe",
+      times: [25000 + Math.random() * 30000, 75000 + Math.random() * 30000],
+      pick() { startEffect(); } },
+];
+for (const f of FLOATERS) f.obj = null;
+let playMs = 0;   // pelattu aika simulaatioaskelissa (ei muutu aikapallojen mukana, joten ilmestymisajat pysyvät)
+const fxEl = document.getElementById("fx"), effectEl = document.getElementById("effectHud");
+function showFx(text, col) {
+    fxEl.textContent = text; fxEl.style.color = col; fxEl.style.display = "block";
+    fxEl.style.animation = "none"; void fxEl.offsetWidth;            // käynnistä animaatio alusta
+    fxEl.style.animation = "fxFloat 1.5s ease-out forwards";
+}
+// Sekoitus: satunnainen ohjauksen vaikeutus 15 sekunniksi. Kehän väri muuttuu vaikeutuksen ajaksi.
+const EFFECTS = [
+    { id: "reverse", name: "käänteinen pyyhkäisy", col: "#e879f9" },
+    { id: "slow",    name: "jähmeä kehä",          col: "#94a3b8" },
+    { id: "fast",    name: "herkkä kehä",          col: "#22d3ee" },
+    { id: "drift",   name: "kehä ajelehtii",       col: "#2dd4bf" },
+];
+const EFFECT_MS = 15000;
+let effect = null, shownEffSecs = -1;
+function startEffect() {
+    let def;
+    do { def = EFFECTS[Math.floor(Math.random() * EFFECTS.length)]; } while (effect && effect.def === def);   // uusi eri vaikeutus
+    effect = { def, left: EFFECT_MS, driftDir: Math.random() < 0.5 ? -1 : 1 };
+    shownEffSecs = -1;
+    showFx("Sekoitus: " + def.name, def.col);
+    playSound("chaos");
+}
+function updateEffectHud() {
+    if (!effect) { effectEl.style.display = "none"; return; }
+    const secs = Math.max(0, Math.ceil(effect.left / 1000));
+    if (secs === shownEffSecs) return;
+    shownEffSecs = secs;
+    effectEl.textContent = "Sekoitus: " + effect.def.name + " \u00b7 " + secs + " s";
+    effectEl.style.color = effect.def.col; effectEl.style.display = "block";
+}
+function updateFloaters(dt) {
+    for (const f of FLOATERS) {
+        if (!f.obj && f.times.length && playMs >= f.times[0]) {
+            f.times.shift();
+            const bx = cx - radius + Math.random() * 2 * radius;
+            f.obj = { bx, x: bx, y: f.from === "top" ? -FLOAT_R : 700 + FLOAT_R, ph: Math.random() * Math.PI * 2 };
+            playSound("powerSpawn");
+        }
+        const o = f.obj;
+        if (!o) continue;
+        o.y += (f.from === "top" ? 1 : -1) * POWER_SPEED * dt * timeScale;   // sama nopeus kuin supervoimapallolla
+        o.x = Math.max(cx - radius, Math.min(cx + radius, o.bx + Math.sin(o.y * 0.03 + o.ph) * 16));   // sama heilunta
+        if (o.y > 700 + FLOAT_R || o.y < -FLOAT_R) { f.obj = null; continue; }             // valui ruudun läpi
+        for (const b of balls) {
+            if (b.eaten || b.sealing || b.escaped) continue;
+            if (Math.hypot(b.x - o.x, b.y - o.y) < b.r + FLOAT_R) { f.obj = null; f.pick(); break; }
+        }
+    }
+    if (effect) { effect.left -= dt; if (effect.left <= 0) effect = null; }
+    updateEffectHud();
+}
+function drawFloater(f) {
+    const o = f.obj, pulse = 0.5 + 0.5 * Math.sin(animT / 160);
+    ctx.shadowColor = f.ring; ctx.shadowBlur = 16 + 8 * pulse;
+    ctx.fillStyle = f.fill;
+    ctx.beginPath(); ctx.arc(o.x, o.y, FLOAT_R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = f.ring; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(o.x, o.y, FLOAT_R, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.fillStyle = f.txt;
+    ctx.font = "800 " + (f.label.length > 1 ? 11 : 15) + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(f.label, o.x, o.y + 1);
+}
 function drawPowerRing(b) {   // supervoiman merkki: kiertävä sateenkaarireunus
     const col = "hsl(" + ((animT / 5) % 360) + ",100%,62%)";
     ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.shadowColor = col; ctx.shadowBlur = 10;
@@ -932,17 +1621,18 @@ let acc = 0;
 function simStep(dt) {
     if (!gameOver) {
         if (!finale) timeLeft -= dt;
-        if (pauseLeft > 0) pauseLeft -= dt;
         timeScale += ((finale ? FINALE_SLOW : 1) - timeScale) * 0.12;
-        if (!finale) updatePower(GAME_MS - timeLeft, dt);
+        if (!finale) { playMs += dt; updatePower(playMs, dt); updateFloaters(dt); }
+        updateDark(playMs, dt);
         if (redBoostLeft > 0) redBoostLeft -= dt;
-        // pyöriminen hidastuu ja kiihtyy pehmeästi
-        rotSpeed += ((pauseLeft > 0 ? 0 : rotationSpeed) - rotSpeed) * 0.12;
+        // pyyhkäisyn antama pyöritys hiipuu tasaisesti nollaan; muuten kehä on paikallaan
+        // Sormi kiinni ruudussa mutta pyyhkäisy on pysähtynyt: kehä pysähtyy heti.
+        // Jos sormi nousee kesken liikkeen, pyöritys hiipuu tasaisesti pysähdykseen (kesto riippuu pyyhkäisyn pituudesta).
+        if (pointer && pointer.live && performance.now() - pointer.lastMoveT > IDLE_STOP_MS) spinLeft = 0;
+        if (spinLeft > 0) { spinLeft -= dt; rotSpeed = spinW * Math.max(0, spinLeft / spinT); }
+        else rotSpeed = 0;
+        if (effect && effect.def.id === "drift") rotSpeed += effect.driftDir * 0.006;   // sekoitus: kehä ajelehtii itsestään
         rotation += rotSpeed * timeScale;
-        if (spinLeft > 0.0005) {                       // nopea pyöräytys: jyrkkä alku, pehmeä loppu
-            const step = Math.min(spinLeft, Math.max(0.002, spinLeft * 0.14));
-            rotation += step; spinLeft -= step;
-        } else spinLeft = 0;
         updateTimer();
 
         for(let i=0;i<4;i++) {
@@ -954,7 +1644,7 @@ function simStep(dt) {
                     if(a.red && b.red) continue;
                     const rd = a.red ? a : b, ot = a.red ? b : a;
                     // oranssi syö kehän sisällä myös punaisen; muut vain kimpoittavat sen
-                    if(ot.orange && ot.inside && !ot.passing && rd.inside && !rd.passing && Math.hypot(rd.x-ot.x, rd.y-ot.y) < rd.r+ot.r) eat(ot, rd);
+                    if(ot.orange && ot.inside && !ot.passing && rd.inside && !rd.passing && Math.hypot(rd.x-ot.x, rd.y-ot.y) < rd.r+ot.r) orangeEat(ot, rd);
                     else if(rd.power === "red") bounceOffHeavy(rd, ot);   // superpainava punainen: muut kimpoavat siitä
                     else knockRed(rd, ot);
                     continue;
@@ -962,7 +1652,7 @@ function simStep(dt) {
                 if(a.orange || b.orange) {
                     // oranssi syö kehän sisällä osuessaan keltaiseen tai vihreään; muuten ei vuorovaikutusta
                     const o = a.orange ? a : b, v = a.orange ? b : a;
-                    if(o.inside && !o.passing && !v.escaped && !v.orange && !v.red && Math.hypot(v.x-o.x, v.y-o.y) < o.r+v.r) eat(o, v);
+                    if(o.inside && !o.passing && !v.escaped && !v.orange && !v.red && Math.hypot(v.x-o.x, v.y-o.y) < o.r+v.r) orangeEat(o, v);
                     continue;
                 }
                 if(!a.counted && !b.counted) {
@@ -1014,6 +1704,7 @@ function simStep(dt) {
 }
 function draw() {
     ctx.clearRect(0,0,700,700);
+    if (inWheel) { drawWheel(); return; }      // onnenpyörävaiheessa piirretään vain pyörä
     ctx.save();
     ctx.translate(350,350); ctx.scale(zoom,zoom); ctx.translate(-camX,-camY);
     drawCircle();
@@ -1032,6 +1723,7 @@ function draw() {
         ctx.fillStyle=b.color; ctx.shadowColor=b.color; ctx.shadowBlur=22;
         ctx.fill(); ctx.shadowBlur=0;
         if(b.power) drawPowerRing(b);
+        if(weakActive(b)) drawWeakRing(b);
         if(b.flash>0) { // buustin rengas
             ctx.strokeStyle="#ffffff"; ctx.globalAlpha=b.flash/20; ctx.lineWidth=2;
             ctx.beginPath(); ctx.arc(b.x,b.y,b.r+(20-b.flash)*0.9+2,0,Math.PI*2); ctx.stroke();
@@ -1039,6 +1731,8 @@ function draw() {
         }
     }
     if (powerBall) drawPowerBall();
+    if (darkBall) drawDark();
+    for (const f of FLOATERS) if (f.obj) drawFloater(f);
     if (explosion) drawExplosion();
     ctx.restore();
     // Vinjetti tummentaa reunat zoomauksen aikana
@@ -1051,9 +1745,12 @@ function draw() {
     }
 }
 function animate(ts) {
+    if (!ctl.alive) return;                    // vanha pelikierros on päättynyt (taso vaihtui)
     animT = ts;
     if (lastTs === null) lastTs = ts - STEP_MS;   // ensimmäinen ruutu ajaa yhden askeleen
-    acc += Math.min(100, ts - lastTs); lastTs = ts;
+    const dtReal = Math.min(100, ts - lastTs); lastTs = ts;
+    if (inWheel) updateWheel(dtReal);          // onnenpyörä pyörii ennen pelin alkua
+    if (inMenu || inWheel) acc = 0; else acc += dtReal;   // peli odottaa aloitussivun ja onnenpyörän ajan
     let n = 0;
     while (acc >= STEP_MS - 1) {              // 1 ms toleranssi, ettei 60 Hz:n pieni heitto aiheuta nykimistä
         simStep(STEP_MS);
@@ -1063,7 +1760,11 @@ function animate(ts) {
     draw();
     requestAnimationFrame(animate);
 }
+ctl.animate = animate; ctl.run = c => eval(c);   // testikoukku
+if (AUTOSTART) beginLevel();   // tasovalinnan, "Seuraava taso"- tai "Yritä uudelleen" -painikkeen jälkeen peli alkaa heti
 requestAnimationFrame(animate);
+}
+boot();
 </script>
 </body>
 </html>
